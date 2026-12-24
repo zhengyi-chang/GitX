@@ -13,7 +13,14 @@ struct ChangesView: View {
     }
 
     var body: some View {
-        HSplitView {
+        GlassSplitView(
+            axis: .horizontal,
+            sizing: .fixedFirst(defaultSize: 340, maxFirst: 490),
+            minFirst: WorkspaceLayoutMetrics.changesLeftMinWidth,
+            minSecond: WorkspaceLayoutMetrics.changesRightMinWidth,
+            spacing: 12,
+            accentColor: GitXTheme.accentColor(for: model.repository.accentIndex)
+        ) {
             // Left: Mode switcher + Filter + File lists + isolated Commit Composer
             VStack(spacing: 10) {
                 GlassPillSegmentedControl(
@@ -145,11 +152,7 @@ struct ChangesView: View {
                 // Isolated subview so typing never re-renders file lists or DiffView
                 CommitComposerView(model: model)
             }
-            .padding(.leading, 16)
-            .padding(.trailing, 8)
-            .padding(.bottom, 14)
-            .frame(minWidth: WorkspaceLayoutMetrics.changesLeftMinWidth, idealWidth: 340, maxWidth: 490)
-
+        } second: {
             // Right: Conflict Resolver or Native Virtualized Diff Viewer
             VStack(alignment: .leading, spacing: 0) {
                 if let file = model.selectedFile {
@@ -199,11 +202,9 @@ struct ChangesView: View {
                     .glassCard(cornerRadius: 18, padding: 20)
                 }
             }
-            .padding(.leading, 8)
-            .padding(.trailing, 16)
-            .padding(.bottom, 14)
-            .frame(minWidth: WorkspaceLayoutMetrics.changesRightMinWidth)
         }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 14)
         .sheet(item: $confirmDialog) { data in
             GlassConfirmSheet(data: data)
         }

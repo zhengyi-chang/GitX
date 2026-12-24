@@ -322,7 +322,14 @@ struct BranchesStashesView: View {
     }
 
     private var stashesContent: some View {
-        HSplitView {
+        GlassSplitView(
+            axis: .horizontal,
+            sizing: .fixedFirst(defaultSize: 310, maxFirst: 420),
+            minFirst: WorkspaceLayoutMetrics.branchesLeftMinWidth,
+            minSecond: WorkspaceLayoutMetrics.branchesRightMinWidth,
+            spacing: 12,
+            accentColor: GitXTheme.accentColor(for: model.repository.accentIndex)
+        ) {
             VStack(alignment: .leading, spacing: 8) {
                 if model.stashes.isEmpty {
                     Text(lang.t("当前没有保存的贮藏", "No stashes saved"))
@@ -391,15 +398,12 @@ struct BranchesStashesView: View {
                 }
             }
             .glassCard(cornerRadius: 16, padding: 12)
-            .frame(minWidth: WorkspaceLayoutMetrics.branchesLeftMinWidth, idealWidth: 310, maxWidth: 420)
-
+        } second: {
             DiffView(
                 files: model.selectedStashDiffFiles,
                 headerTitle: model.selectedStash.map { "\($0.ref) · \($0.message)" },
                 mode: .readOnly
             )
-            .padding(.leading, 8)
-            .frame(minWidth: WorkspaceLayoutMetrics.branchesRightMinWidth)
         }
     }
 

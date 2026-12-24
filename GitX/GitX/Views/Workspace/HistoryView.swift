@@ -115,7 +115,14 @@ struct HistoryView: View {
                 }
                 .padding(.horizontal, 16)
 
-                VSplitView {
+                GlassSplitView(
+                    axis: .vertical,
+                    sizing: .proportional(defaultFraction: 0.56),
+                    minFirst: 200,
+                    minSecond: 200,
+                    spacing: 12,
+                    accentColor: GitXTheme.accentColor(for: model.repository.accentIndex)
+                ) {
                     // Top: Commit Graph Table
                     VStack(spacing: 0) {
                         // Header row
@@ -191,16 +198,12 @@ struct HistoryView: View {
                         }
                     }
                     .glassCard(cornerRadius: 16, padding: 0)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 240, idealHeight: 360)
-
+                } second: {
                     // Bottom: Commit Detail & File Diff
                     commitDetailPane
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                        .padding(.bottom, 14)
-                        .frame(minHeight: 220)
                 }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 14)
             }
             .frame(width: historyWidth, height: max(1, historyGeo.size.height), alignment: .topLeading)
         }
@@ -560,7 +563,14 @@ struct HistoryView: View {
     }
 
     private var commitDetailPane: some View {
-        HSplitView {
+        GlassSplitView(
+            axis: .horizontal,
+            sizing: .fixedFirst(defaultSize: 320, maxFirst: 520),
+            minFirst: WorkspaceLayoutMetrics.historyDetailLeftMinWidth,
+            minSecond: WorkspaceLayoutMetrics.historyDetailRightMinWidth,
+            spacing: 12,
+            accentColor: GitXTheme.accentColor(for: model.repository.accentIndex)
+        ) {
             // Left: Inline Uncommitted, Inline Two-Commit Compare, OR Commit Metadata + Changed Files
             VStack(alignment: .leading, spacing: 10) {
                 if model.isSelectingUncommittedInHistory {
@@ -690,14 +700,11 @@ struct HistoryView: View {
                 }
             }
             .glassCard(cornerRadius: 16, padding: 12)
-            .frame(minWidth: WorkspaceLayoutMetrics.historyDetailLeftMinWidth, idealWidth: 300, maxWidth: 480)
-
+        } second: {
             // Right: Conflict Resolver or Diff
             if model.isSelectingUncommittedInHistory, let file = model.selectedFile {
                 if file.isConflicted {
                     ConflictResolverView(model: model, file: file)
-                        .padding(.leading, 8)
-                        .frame(minWidth: WorkspaceLayoutMetrics.historyDetailRightMinWidth)
                 } else {
                     DiffView(
                         files: model.activeDiffFiles,
@@ -720,8 +727,6 @@ struct HistoryView: View {
                             model.openFileBlame(path: file.path)
                         }
                     )
-                    .padding(.leading, 8)
-                    .frame(minWidth: WorkspaceLayoutMetrics.historyDetailRightMinWidth)
                 }
             } else if model.isComparingTwoCommits,
                       let baseCommit = model.comparedCommitBase,
@@ -739,12 +744,8 @@ struct HistoryView: View {
                         return { model.openFileBlame(path: stat.path, revision: targetCommit.hash) }
                     }
                 )
-                .padding(.leading, 8)
-                .frame(minWidth: WorkspaceLayoutMetrics.historyDetailRightMinWidth)
             } else if let commit = model.selectedCommit, model.commitDetailFilesTab == .fullTree {
                 historicalTreePreviewPane(for: commit)
-                    .padding(.leading, 8)
-                    .frame(minWidth: WorkspaceLayoutMetrics.historyDetailRightMinWidth)
             } else {
                 let activeStat = model.selectedCommitFiles.first { $0.path == model.selectedCommitFilePath }
                 DiffView(
@@ -761,8 +762,6 @@ struct HistoryView: View {
                         model.openFileBlame(path: path, revision: commit.hash)
                     } : nil
                 )
-                .padding(.leading, 8)
-                .frame(minWidth: WorkspaceLayoutMetrics.historyDetailRightMinWidth)
             }
         }
     }

@@ -539,7 +539,14 @@ struct FileInspectorSheet: View {
             .padding(.horizontal, 16)
             .padding(.top, 12)
 
-            HSplitView {
+            GlassSplitView(
+                axis: .horizontal,
+                sizing: .fixedFirst(defaultSize: 330, maxFirst: 440),
+                minFirst: 280,
+                minSecond: 520,
+                spacing: 12,
+                accentColor: accent
+            ) {
                 // Left: Commit history list
                 VStack(spacing: 0) {
                     if vm.isLoadingHistory && vm.entries.isEmpty {
@@ -584,8 +591,7 @@ struct FileInspectorSheet: View {
                     }
                 }
                 .glassCard(cornerRadius: 16, padding: 0)
-                .frame(minWidth: 280, idealWidth: 330, maxWidth: 440)
-
+            } second: {
                 // Right: Selected commit detail
                 VStack(spacing: 10) {
                     if let entry = vm.selectedEntry {
@@ -745,8 +751,6 @@ struct FileInspectorSheet: View {
                         .glassCard(cornerRadius: 16, padding: 0)
                     }
                 }
-                .padding(.leading, 8)
-                .frame(minWidth: 520, maxWidth: .infinity)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 16)

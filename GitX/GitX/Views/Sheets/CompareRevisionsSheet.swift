@@ -358,10 +358,16 @@ struct CompareRevisionsSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)
             } else {
-                HSplitView {
+                GlassSplitView(
+                    axis: .horizontal,
+                    sizing: .fixedFirst(defaultSize: 340, maxFirst: 460),
+                    minFirst: 290,
+                    minSecond: 520,
+                    spacing: 12,
+                    accentColor: accent
+                ) {
                     leftPane(accent: accent)
-                        .frame(minWidth: 290, idealWidth: 340, maxWidth: 460)
-
+                } second: {
                     DiffView(
                         files: vm.selectedDiffFiles,
                         isLoading: vm.isLoadingDiff,
@@ -381,8 +387,6 @@ struct CompareRevisionsSheet: View {
                             }
                         }
                     )
-                    .padding(.leading, 8)
-                    .frame(minWidth: 520, maxWidth: .infinity)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)
